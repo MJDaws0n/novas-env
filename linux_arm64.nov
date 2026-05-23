@@ -6,6 +6,7 @@ module env_linux_arm64;
 
 import ../std;
 import ../process;
+import ../file_io;
 
 // ---------------------------------------------------------------------------
 // Get current working directory via getcwd syscall
@@ -69,13 +70,45 @@ fn geteuid() -> i32 {
 }
 
 // ---------------------------------------------------------------------------
-// Get environment variable value via printenv
+// Get environment variable value from /proc/self/environ
 // ---------------------------------------------------------------------------
 
 fn getenv(name: str) -> str {
-    let a0: str = "/usr/bin/printenv";
-    let av: []u64 = [ptr(a0), ptr(name), 0];
-    return capture_output(a0, av, 4096);
+    let fd: i32 = file_open_read("/proc/self/environ");
+    if (fd < 0) { return ""; }
+
+    let buf: str = make_buffer(8192);
+    let nr: i32 = file_read(fd, ptr(buf), 8192);
+    file_close(fd);
+    if (nr <= 0) { return ""; }
+
+    let needle: str = name + "=";
+    let i: i32 = 0;
+    while (i < nr) {
+        let matched: i32 = 0;
+        while (matched < len(needle) && i + matched < nr && buf[i + matched] == needle[matched]) {
+            matched = matched + 1;
+        }
+        if (matched == len(needle)) {
+            let out: str = "";
+            let j: i32 = i + matched;
+            while (j < nr) {
+                let b: i32 = buf[j] & 255;
+                if (b == 0) {
+                    return out;
+                }
+                out = out + buf[j];
+                j = j + 1;
+            }
+            return out;
+        }
+
+        while (i < nr && (buf[i] & 255) != 0) {
+            i = i + 1;
+        }
+        i = i + 1;
+    }
+    return "";
 }
 
 // ---------------------------------------------------------------------------
