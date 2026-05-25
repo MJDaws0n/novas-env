@@ -6,7 +6,6 @@
 
 module env_windows_amd64;
 
-import ../std;
 
 // ---------------------------------------------------------------------------
 // Get current working directory

@@ -6,7 +6,6 @@
 
 module env_windows_x86;
 
-import ../std;
 
 // ---------------------------------------------------------------------------
 // Get current working directory

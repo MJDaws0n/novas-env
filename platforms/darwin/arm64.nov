@@ -4,8 +4,6 @@
 
 module env_darwin_arm64;
 
-import ../std;
-import ../process;
 
 // ---------------------------------------------------------------------------
 // Get current working directory via __getcwd syscall

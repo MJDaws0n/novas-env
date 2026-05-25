@@ -1,12 +1,9 @@
 // ---------------------------------------------------------------------------
-// env/linux_amd64 - environment utilities for Linux x86_64
+// env/linux_arm64 - environment utilities for Linux ARM64 (aarch64)
 // ---------------------------------------------------------------------------
 
-module env_linux_amd64;
+module env_linux_arm64;
 
-import ../std;
-import ../process;
-import ../file_io;
 
 // ---------------------------------------------------------------------------
 // Get current working directory via getcwd syscall
@@ -14,9 +11,9 @@ import ../file_io;
 
 fn getcwd() -> str {
     let buf: str = make_buffer(1024);
-    mov(rax, 79);      // SYS_getcwd
-    mov(rdi, buf);
-    mov(rsi, 1024);
+    mov(x0, buf);
+    mov(x1, 1024);
+    mov(x8, 17);       // SYS_getcwd
     syscall();
     let result: str = "";
     let i: i32 = 0;
@@ -34,9 +31,9 @@ fn getcwd() -> str {
 // ---------------------------------------------------------------------------
 
 fn getpid() -> i32 {
-    mov(rax, 39);      // SYS_getpid
+    mov(x8, 172);      // SYS_getpid
     syscall();
-    return u64_to_i32(getreg(rax));
+    return u64_to_i32(getreg(x0));
 }
 
 // ---------------------------------------------------------------------------
@@ -44,9 +41,9 @@ fn getpid() -> i32 {
 // ---------------------------------------------------------------------------
 
 fn getppid() -> i32 {
-    mov(rax, 110);     // SYS_getppid
+    mov(x8, 173);      // SYS_getppid
     syscall();
-    return u64_to_i32(getreg(rax));
+    return u64_to_i32(getreg(x0));
 }
 
 // ---------------------------------------------------------------------------
@@ -54,9 +51,9 @@ fn getppid() -> i32 {
 // ---------------------------------------------------------------------------
 
 fn getuid() -> i32 {
-    mov(rax, 102);     // SYS_getuid
+    mov(x8, 174);      // SYS_getuid
     syscall();
-    return u64_to_i32(getreg(rax));
+    return u64_to_i32(getreg(x0));
 }
 
 // ---------------------------------------------------------------------------
@@ -64,9 +61,9 @@ fn getuid() -> i32 {
 // ---------------------------------------------------------------------------
 
 fn geteuid() -> i32 {
-    mov(rax, 107);     // SYS_geteuid
+    mov(x8, 175);      // SYS_geteuid
     syscall();
-    return u64_to_i32(getreg(rax));
+    return u64_to_i32(getreg(x0));
 }
 
 // ---------------------------------------------------------------------------
